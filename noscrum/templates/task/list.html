@@ -302,32 +302,29 @@
         })
     });
 
-    $('.recurring').click(function(event) {
-        current_status = $(this).text().trim();
+    $('.containers').on('click', '.recurring', function() {
         var changing_status = $(this);
-        is_recurring = current_status != 'Recurring';
-        deadline_rec = $(this).parent().find('.deadline');
-        update_url = $(this).parent().parent().attr('update_url');
+        var is_recurring = changing_status.text().trim() != 'Recurring';
+        var task = changing_status.closest('.task-container');
+        var deadline_rec = task.find('.deadline');
         $.ajax({
-            url: update_url,
+            url: task.attr('update_url'),
             data: {recurring:is_recurring},
             type: 'POST',
             dataType: 'json'
         }).done(function() {
             if (is_recurring) {
-                new_text = 'Recurring';
                 changing_status.addClass('recur_color')
                 if(deadline_rec.text().includes('Set')){
                     deadline_rec.text('No End Date Set');
                 }
             } else {
-                new_text = 'One-Time';
                 changing_status.removeClass('recur_color')
                 if(deadline_rec.text().includes('Set')){
                     deadline_rec.text('No Deadline Set');
                 }
             }
-            changing_status.text(new_text);
+            changing_status.text(is_recurring ? 'Recurring' : 'One-Time');
         });
     });
     $('.create').click(function(){
