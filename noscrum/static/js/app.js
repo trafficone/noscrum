@@ -80,14 +80,16 @@ var create_task = function(
         
         var get_sprint_plan_button = function(){
                         if (task_json.status != 'Done') {
+                            var planner = $('#sprintPlan');
                             return $('<button>').addClass('sprintPlan')
                             .addClass('button')
                             .addClass('float-right')
-                            .addClass('invisible')
+                            .toggleClass('invisible', !planner.hasClass('active'))
                             .attr('style','margin:0.1rem;padding:0.2em 1em;')
                             .attr('id','task_sprint_btn_'+task_json.id)
                             .attr('task',task_json.id)
-                            .text('Add to Sprint')
+                            .attr('sprint',planner.attr('sprint'))
+                            .text('Add to Current Sprint')
                         }
                     };
         // Sprint Board-Specific
@@ -105,6 +107,7 @@ var create_task = function(
                         .addClass('label');
         new_task = $('<div>').addClass('task-container')
         .addClass('container')
+        .attr('task',task_json.id)
         .attr('update_url','/task/'+task_json.id+'?is_json=true')
         .html(
             $('<div>').addClass('task-header')

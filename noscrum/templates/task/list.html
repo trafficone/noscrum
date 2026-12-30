@@ -102,7 +102,7 @@
                         <input id="task_deadline_{{task.id}}_datepicker" name="date" class="datepicker-input" type="hidden" />
                         <span  title="Click to Edit" contentEditable="false" update_key="deadline" id="task_deadline_{{task.id}}" class="task-deadline editable deadline">{{ 'No Deadline Set' if not task.deadline else task.deadline }} </span>
                         {% if task.status != 'Done' and task.sprint_id != current_sprint.id %}
-                            <button id="task_sprint_btn_{{task.id}}" class="float-right button sprintPlan invisible" style="margin:0.1rem;padding:0.2em 1em;" task="{{task.id}}" sprint="{{current_sprint.id}}">Add to Sprint</button>
+                            <button id="task_sprint_btn_{{task.id}}" class="float-right button sprintPlan invisible" style="margin:0.1rem;padding:0.2em 1em;" task="{{task.id}}" sprint="{{current_sprint.id}}">Add to Current Sprint</button>
                             <span class="float-right" id="task_sprint_status_{{task.id}}"></span>
                         {% elif task.sprint_id == current_sprint.id %}
                             <span class="float-right" id="task_sprint_status_{{task.id}}">In Current Sprint</span>
@@ -220,16 +220,14 @@
         $('#sprintPlan').addClass('active');
         $('.sprintPlan').removeClass('invisible');
     });
-    $('.sprintPlan').click(function() {
-        task_id = $(this).attr('task');
-        sprint_id = $(this).attr('sprint');
-        var parent = $(this).parent()
-        while (parent.attr('update_url') === undefined){
-            parent = parent.parent();
-            if (parent === undefined) {
-                throw "Update URL could not be found";
-            }
+    $('.containers').on('click', '.sprintPlan', function() {
+        var task_id = $(this).attr('task');
+        var sprint_id = $(this).attr('sprint');
+        if (!sprint_id) {
+            pretty_alert('No current sprint. Refresh the task list after creating one.');
+            return;
         }
+        var parent = $(this).closest('.task-container');
         $.ajax({
             url: parent.attr('update_url'),
             data: {sprint_id:sprint_id},
@@ -238,8 +236,8 @@
         }).done(function () {
             $("#task_sprint_btn_"+task_id).addClass('invisible');
             $("#task_sprint_btn_"+task_id).remove();
-            $("#task_sprint_status_"+task_id).html("In Current Sprint");
-            task_status = $('#task_status_'+task_id);
+            $("#task_sprint_status_"+task_id).text("In Current Sprint");
+            var task_status = $('#task_status_'+task_id);
             if(task_status.html().endsWith('To-Do')){
                 task_status.click();
             }
@@ -250,13 +248,13 @@
             console.dir(xhr);
         })
     });
-    $('.task-container .status').click(function(){
+    $('.containers').on('click', '.task-container .status', function(){
         //TODO Actually Update Task
-        statuses = ['To-Do','In Progress','Done'];
-        task_id = $(this).parent('div').parent('div').attr('task')
-        current_status = $(this).text().trim();
-        next_status = statuses[(statuses.indexOf(current_status) + 1) % 3];
-        next_classes = 'label float-right status '+next_status.toLowerCase().replace(' ','-')
+        var statuses = ['To-Do','In Progress','Done'];
+        var task_id = $(this).closest('.task-container').attr('task');
+        var current_status = $(this).text().trim();
+        var next_status = statuses[(statuses.indexOf(current_status) + 1) % 3];
+        var next_classes = 'label float-right status '+next_status.toLowerCase().replace(' ','-')
         $(this).text('Updating...')
         $.ajax({
             url: $(this).parent('div').parent('div').attr('update_url'),
